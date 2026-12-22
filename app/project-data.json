@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Community Onboarding Refresh",
+      "owner": "Maya Chen",
+      "status": "On track",
+      "recentActivity": "Updated the welcome guide and opened a review for the first-run checklist.",
+      "priority": "High",
+      "summary": "Help new contributors find a good first issue and understand the team's workflow."
+    },
+    {
+      "name": "Accessibility Audit",
+      "owner": "Jordan Lee",
+      "status": "Needs attention",
+      "recentActivity": "Keyboard testing found two navigation issues; fixes are ready for a second pass.",
+      "priority": "High",
+      "summary": "Identify and resolve accessibility barriers across the dashboard and contributor docs."
+    },
+    {
+      "name": "API Documentation",
+      "owner": "Priya Patel",
+      "status": "In progress",
+      "recentActivity": "Added examples for pagination and error responses to the draft reference.",
+      "priority": "Medium",
+      "summary": "Make common API tasks easier to understand with practical examples and clear reference pages."
+    },
+    {
+      "name": "Release Readiness",
+      "owner": "Alex Rivera",
+      "status": "On track",
+      "recentActivity": "The release checklist is up to date and the final smoke test is scheduled for Friday.",
+      "priority": "Low",
+      "summary": "Coordinate final checks so contributors know what remains before the next release."
+    }
+  ]
+}

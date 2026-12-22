@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick overview of project owners, status, priorities, and recent activity.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div class="dashboard-heading">
+          <p class="dashboard-eyebrow">Team overview</p>
+          <h1 class="dashboard-title">Project Pulse</h1>
+          <p class="dashboard-description">A clear view of what the team is working on, who owns it, and what needs attention.</p>
+        </div>
+        <p class="dashboard-meta" id="project-count">Loading projects…</p>
+      </header>
+
+      <section aria-labelledby="projects-heading">
+        <div class="dashboard-section-heading">
+          <h2 class="dashboard-section-title" id="projects-heading">Projects</h2>
+          <p class="dashboard-section-note">Status, priority, and latest updates</p>
+        </div>
+        <p id="dashboard-status" role="status" aria-live="polite">Loading project data…</p>
+        <div class="dashboard-grid" id="project-grid" aria-busy="true"></div>
+      </section>
+    </main>
+
+    <script>
+      (async () => {
+        const statusRegion = document.getElementById("dashboard-status");
+        const projectGrid = document.getElementById("project-grid");
+        const projectCount = document.getElementById("project-count");
+
+        const makeElement = (tagName, className, text) => {
+          const element = document.createElement(tagName);
+          if (className) element.className = className;
+          if (text !== undefined) element.textContent = text;
+          return element;
+        };
+
+        const statusModifier = (status) => {
+          const value = status.trim().toLowerCase();
+          if (value === "on track" || value === "in progress" || value === "active") return "status--active";
+          if (value === "needs attention" || value === "at risk" || value === "at-risk") return "status--at-risk";
+          if (value === "blocked") return "status--blocked";
+          if (value === "complete" || value === "completed") return "status--completed";
+          if (value === "planned") return "status--planned";
+          return "";
+        };
+
+        const priorityModifier = (priority) => {
+          const value = priority.trim().toLowerCase();
+          if (value === "high" || value === "critical") return "priority--high";
+          if (value === "medium") return "priority--medium";
+          if (value === "low") return "priority--low";
+          return "";
+        };
+
+        const showState = (className, heading, message) => {
+          const state = makeElement("div", className);
+          state.append(makeElement("h2", "", heading), makeElement("p", "", message));
+          projectGrid.replaceChildren(state);
+        };
+
+        const renderProject = (project) => {
+          const card = makeElement("article", "project-card");
+          const header = makeElement("header", "project-card-header");
+          const identity = makeElement("div");
+          const title = makeElement("h3", "project-card-title", project.name);
+          const owner = makeElement("p", "project-owner", `Owned by ${project.owner}`);
+          const labels = makeElement("div", "project-card-labels");
+          const status = makeElement("span", `project-status ${statusModifier(project.status)}`.trim(), project.status);
+          status.dataset.status = statusModifier(project.status).replace("status--", "");
+          const priority = makeElement("span", `project-priority ${priorityModifier(project.priority)}`.trim(), project.priority);
+          priority.dataset.priority = project.priority.trim().toLowerCase();
+          const summary = makeElement("p", "project-summary", project.summary);
+          const details = makeElement("div", "project-card-details");
+          const activityDetail = makeElement("div");
+          const activity = makeElement("p", "project-activity", project.recentActivity);
+          const activityLabel = makeElement("span", "project-detail-label", "Recent activity");
+
+          identity.append(title, owner);
+          labels.append(status, priority);
+          header.append(identity, labels);
+          activityDetail.append(activityLabel, activity);
+          details.append(activityDetail);
+          card.append(header, summary, details);
+          return card;
+        };
+
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) throw new Error(`Project data request failed (${response.status}).`);
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+
+          if (data.projects.length === 0) {
+            projectCount.textContent = "No projects";
+            showState("project-empty-state", "No projects yet", "Project updates will appear here when they are available.");
+            statusRegion.textContent = "No projects to display.";
+          } else {
+            for (const project of data.projects) {
+              const fields = ["name", "owner", "status", "recentActivity", "priority", "summary"];
+              if (!project || fields.some((field) => typeof project[field] !== "string" || !project[field].trim())) {
+                throw new Error("A project is missing one or more required details.");
+              }
+              projectGrid.append(renderProject(project));
+            }
+            projectCount.textContent = `${data.projects.length} ${data.projects.length === 1 ? "project" : "projects"}`;
+            statusRegion.textContent = `Loaded ${data.projects.length} ${data.projects.length === 1 ? "project" : "projects"}.`;
+          }
+        } catch (error) {
+          projectCount.textContent = "Projects unavailable";
+          showState("project-error-state", "Couldn't load projects", "Project data is unavailable or invalid. Please check the project data file and try again.");
+          statusRegion.textContent = "Project data failed to load.";
+          console.error("Project Pulse data error:", error);
+        } finally {
+          projectGrid.setAttribute("aria-busy", "false");
+        }
+      })();
+    </script>
+  </body>
+</html>
